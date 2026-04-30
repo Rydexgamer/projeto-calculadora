@@ -14,3 +14,10 @@ def calcular_imc(request):
     
     # Retorna a página 'index.html' levando junto o valor do resultado
     return render(request, 'calculadora/index.html', {'resultado': resultado})
+
+
+
+def pagina1(x = None):
+    return render(x, 'calculadora/index2.html')
+def pagina2(x = None):
+    return render(x, 'calculadora/index3.html')

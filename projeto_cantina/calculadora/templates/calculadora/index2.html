@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Via Láctea</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="galaxy"></canvas>
+
+<script>
+const canvas = document.getElementById("galaxy");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let centerX = canvas.width / 2;
+let centerY = canvas.height / 2;
+
+const stars = [];
+const numStars = 6000;
+
+// criação das estrelas
+for (let i = 0; i < numStars; i++) {
+  let distance = Math.pow(Math.random(), 0.7) * canvas.height * 0.5;
+
+  // braços espirais mais "soltos"
+  let angle = distance * 0.0015;
+  angle += (Math.random() - 0.5) * 1.2;
+
+  // formato elíptico (barra central)
+  let ellipseFactor = 0.6;
+
+  stars.push({
+    distance,
+    angle,
+    speed: 0.0002 + Math.random() * 0.0003,
+    size: Math.random() * 1.8,
+    ellipse: ellipseFactor,
+    hue: (distance < 150)
+      ? 40 + Math.random() * 20   // centro amarelado
+      : 200 + Math.random() * 80  // borda azul
+  });
+}
+
+// poeira escura
+function drawDust(x, y, size) {
+  const gradient = ctx.createRadialGradient(x, y, 0, x, y, size);
+  gradient.addColorStop(0, "rgba(0,0,0,0.8)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x - size, y - size, size * 2, size * 2);
+}
+
+// núcleo
+function drawCore() {
+  const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 250);
+  gradient.addColorStop(0, "rgba(255, 230, 180, 1)");
+  gradient.addColorStop(0.3, "rgba(255, 200, 120, 0.6)");
+  gradient.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, 250, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawGalaxy() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  drawCore();
+
+  stars.forEach(star => {
+    star.angle += star.speed;
+
+    let x = centerX + Math.cos(star.angle) * star.distance;
+    let y = centerY + Math.sin(star.angle) * star.distance * star.ellipse;
+
+    // estrelas
+    ctx.beginPath();
+    ctx.arc(x, y, star.size, 0, Math.PI * 2);
+
+    ctx.fillStyle = `hsl(${star.hue}, 80%, 75%)`;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = ctx.fillStyle;
+
+    ctx.fill();
+
+    // poeira aleatória
+    if (Math.random() < 0.002) {
+      drawDust(x, y, 20);
+    }
+  });
+
+  requestAnimationFrame(drawGalaxy);
+}
+
+drawGalaxy();
+
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  centerX = canvas.width / 2;
+  centerY = canvas.height / 2;
+});
+</script>
+</body>
+</html>
